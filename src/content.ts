@@ -21,11 +21,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return true; // Keeps the message channel open for asynchronous responses
 });
 
+function escapeCSV(field: string): string {
+  if (field.includes(',') || field.includes('"') || field.includes('\n')) {
+    return `"${field.replace(/"/g, '""')}"`;
+  }
+  return field;
+}
+
 function generateCSV(data: any[]): string {
   const header = ['file_name', 'file_download_path', 'file_downloaded'];
   const csvRows = [
     header.join(','),
-    ...data.map(row => `${row.file_name},${row.file_download_path},${row.file_downloaded}`)
+    ...data.map(row =>
+      `${escapeCSV(row.file_name)},${escapeCSV(row.file_download_path)},${escapeCSV(row.file_downloaded)}`
+    )
   ];
   return csvRows.join('\n');
 }
